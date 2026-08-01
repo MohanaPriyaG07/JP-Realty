@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="src/asserts/JPRealty_Logo.png">
+  <title>JP Realty — Premium Properties</title>
+  <link rel="stylesheet" href="src/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Leaflet Maps (free, no API key needed) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="logo">
+        <span class="logo-icon">⬡</span>
+        <span>JP<strong>Realty</strong></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#listings">Properties</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a href="tel:+919940278390" class="btn btn-gold nav-cta">📞 Call Now</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80" alt="Luxury home" class="hero-img" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content container">
+      <div class="hero-badge">✦ Chennai's best Real Estate Company</div>
+      <h1 class="hero-title">Find Your<br /><em>Dream Property</em></h1>
+      <p class="hero-sub">Premium apartments, villas & plots across Tamilnadu</p>
+
+      <!-- Search Bar -->
+      <div class="search-bar card">
+        <div class="search-group">
+          <label>Property Type</label>
+          <select id="filterType">
+            <option value="">All Types</option>
+            <option value="apartment">Apartment</option>
+            <option value="villa">Villa</option>
+            <option value="plot">Plot</option>
+            <option value="commercial">Commercial</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <label>Location</label>
+          <select id="filterLocation">
+            <option value="">All Locations</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Trivallur">Trivallur</option>
+            <option value="Avadi">Avadi</option>
+            <option value="Sriperambathur">Sriperambathur</option>
+            <option value="Redhills">Redhills</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <label>Budget</label>
+          <select id="filterBudget">
+            <option value="">Any Budget</option>
+            <option value="50">Under ₹50L</option>
+            <option value="100">₹50L – ₹1 Cr</option>
+            <option value="200">₹1 Cr – ₹2 Cr</option>
+            <option value="999">Above ₹2 Cr</option>
+          </select>
+        </div>
+        <button class="btn btn-gold search-btn" onclick="searchProperties()">Search Properties</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><strong>100+</strong><span>Properties Sold</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>15+</strong><span>Years Experience</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>98%</strong><span>Happy Clients</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROPERTY LISTINGS ===== -->
+  <section class="section listings" id="listings">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Featured Properties</span>
+        <h2>Premium Listings</h2>
+        <p>Hand-picked properties across prime locations</p>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs">
+        <button class="tab active" data-filter="all">All</button>
+        <button class="tab" data-filter="apartment">Apartments</button>
+        <button class="tab" data-filter="villa">Villas</button>
+        <button class="tab" data-filter="plot">Plots</button>
+        <button class="tab" data-filter="commercial">Commercial</button>
+      </div>
+
+      <!-- Property Grid -->
+      <div class="property-grid" id="propertyGrid"></div>
+
+      <div class="center-btn">
+        <button class="btn btn-outline" onclick="loadMore()">View All Properties</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EMI CALCULATOR ===== -->
+  <section class="section emi-section" id="emi">
+    <div class="container emi-layout">
+      <div class="emi-info">
+        <span class="eyebrow">Plan Your Investment</span>
+        <h2>EMI Calculator</h2>
+        <p>Estimate your monthly payment before making a decision. Adjust loan amount, tenure, and interest rate to find the best plan for you.</p>
+        <div class="emi-features">
+          <div class="emi-feature">✓ Instant calculation</div>
+          <div class="emi-feature">✓ Bank-aligned rates</div>
+          <div class="emi-feature">✓ Zero hidden charges</div>
+        </div>
+      </div>
+      <div class="emi-calculator card">
+        <h3>Calculate Your EMI</h3>
+        <div class="emi-form">
+          <div class="emi-field">
+            <label>Loan Amount (₹)</label>
+            <input type="number" id="loanAmount" value="5000000" placeholder="50,00,000" />
+            <input type="range" id="loanRange" min="500000" max="50000000" step="100000" value="5000000" oninput="syncRange('loanAmount','loanRange')" />
+            <div class="range-labels"><span>₹5L</span><span>₹5Cr</span></div>
+          </div>
+          <div class="emi-field">
+            <label>Interest Rate (% p.a.)</label>
+            <input type="number" id="interestRate" value="8.5" step="0.1" placeholder="8.5" />
+            <input type="range" id="interestRange" min="5" max="20" step="0.1" value="8.5" oninput="syncRange('interestRate','interestRange')" />
+            <div class="range-labels"><span>5%</span><span>20%</span></div>
+          </div>
+          <div class="emi-field">
+            <label>Loan Tenure (Years)</label>
+            <input type="number" id="loanTenure" value="20" placeholder="20" />
+            <input type="range" id="tenureRange" min="1" max="30" step="1" value="20" oninput="syncRange('loanTenure','tenureRange')" />
+            <div class="range-labels"><span>1 yr</span><span>30 yrs</span></div>
+          </div>
+          <button class="btn btn-gold w-full" onclick="calculateEMI()">Calculate EMI</button>
+        </div>
+        <div class="emi-result" id="emiResult" style="display:none">
+          <div class="emi-result-grid">
+            <div class="emi-result-item highlight">
+              <span>Monthly EMI</span>
+              <strong id="monthlyEmi">—</strong>
+            </div>
+            <div class="emi-result-item">
+              <span>Total Interest</span>
+              <strong id="totalInterest">—</strong>
+            </div>
+            <div class="emi-result-item">
+              <span>Total Amount</span>
+              <strong id="totalAmount">—</strong>
+            </div>
+          </div>
+          <div class="emi-bar-wrap">
+            <div class="emi-bar" id="emiBar">
+              <div class="emi-bar-principal" id="principalBar"></div>
+            </div>
+            <div class="emi-bar-legend">
+              <span class="legend-dot principal"></span>Principal
+              <span class="legend-dot interest"></span>Interest
+            </div>
+          </div>
+          <a href="#contact" class="btn btn-outline w-full mt-1">Talk to Our Finance Expert →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section about" id="about">
+    <div class="container about-layout">
+      <div class="about-images">
+        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80" alt="Our office" class="about-img-main" />
+        <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&q=80" alt="Team" class="about-img-side" />
+        <div class="about-badge card">
+          <strong>15+</strong>
+          <span>Years of Trust</span>
+        </div>
+      </div>
+      <div class="about-content">
+        <span class="eyebrow">Who We Are</span>
+        <h2>Chennai's Most Trusted Real Estate Partner</h2>
+        <p>Founded in 2005, JP Realty has helped over 100 families find their perfect home. We specialize in premium residential and commercial properties across Tamilnadu's fastest-growing cities.</p>
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="about-icon">🏆</div>
+            <h4>Verified Property Listings</h4>
+            <p>We showcase carefully verified properties for a hassle-free buying experience.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-icon">📋</div>
+            <h4>Legal Documentation Assistance</h4>
+            <p>Support for documentation and registration to ensure a smooth process.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-icon">🤝</div>
+            <h4>No Hidden Charges</h4>
+            <p>Fully transparent pricing policy</p>
+          </div>
+          <div class="about-card">
+            <div class="about-icon">🏠</div>
+            <h4>100+ Sales</h4>
+            <p>Across Tamilnadu</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TESTIMONIALS ===== -->
+  <section class="section testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Client Stories</span>
+        <h2>What Our Clients Say</h2>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card card">
+          <div class="stars">★★★★★</div>
+          <p>""I purchased a residential plot through this team, and the experience was excellent from start to finish. They guided me through every step of the documentation process without any confusion. The location was exactly as shown, and the registration was completed on time. I would definitely recommend them to anyone looking for a trustworthy real estate partner.""</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">RK</div>
+            <div>
+              <strong>Gomathy</strong>
+              <span>Plot Owner, Vyasarpadi Chennai</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card card featured-testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"After comparing several properties, I found the perfect plot here at a reasonable price. The staff was friendly, patient, and answered all my questions honestly. I appreciated their transparent approach and prompt updates throughout the process. I'm happy with my investment and the service I received."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">PS</div>
+            <div>
+              <strong>Priya</strong>
+              <span>Investor, Perambur</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card card">
+          <div class="stars">★★★★★</div>
+          <p>"Buying my first plot felt overwhelming, but the team made everything simple and stress-free. They provided complete support with site visits, legal documents, and registration. The location has great connectivity and good future development potential. I'm very satisfied with my purchase and would gladly recommend them."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">AM</div>
+            <div>
+              <strong>Jaya Krishnan</strong>
+              <span>First-time Buyers, Redhills</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT + MAP ===== -->
+  <section class="section contact" id="contact">
+    <div class="container contact-layout">
+      <!-- Contact Form -->
+      <div class="contact-form-wrap">
+        <span class="eyebrow">Get In Touch</span>
+        <h2>Enquire About a Property</h2>
+        <p>Fill out the form and our team will reach you within 2 hours.</p>
+        <form class="inquiry-form" id="inquiryForm" onsubmit="submitForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="fname" placeholder="Your name" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" id="phone" placeholder="+91 98765 43210" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="you@email.com" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Property Type</label>
+              <select id="propType">
+                <option>Apartment</option>
+                <option>Villa</option>
+                <option>Plot</option>
+                <option>Commercial</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Budget Range</label>
+              <select id="budget">
+                <option>Under ₹50L</option>
+                <option>₹50L – ₹1 Cr</option>
+                <option>₹1 Cr – ₹2 Cr</option>
+                <option>Above ₹2 Cr</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="message" rows="3" placeholder="Tell us what you're looking for..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-gold w-full">Send Enquiry</button>
+          <div id="formMsg" class="form-msg"></div>
+        </form>
+
+        <div class="contact-cards">
+          <div class="contact-card">
+            <span class="contact-icon">📍</span>
+            <div>
+              <strong>Visit Us</strong>
+              <p>No.679, E.H Road, S.A Colony, 8th street, Vyasarpadi, Chennai - 600039</p>
+            </div>
+          </div>
+          <div class="contact-card">
+            <span class="contact-icon">📞</span>
+            <div>
+              <strong>Call / WhatsApp</strong>
+              <p>+91 9940278390</p>
+            </div>
+          </div>
+          <div class="contact-card">
+            <span class="contact-icon">✉️</span>
+            <div>
+              <strong>Email</strong>
+              <p>jprealty78@gmail.com</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-hours card">
+          <h4>Office Hours</h4>
+          <div class="hours-row"><span>Mon – Sat</span><span>9:00 AM – 7:00 PM</span></div>
+          <div class="hours-row"><span>Sunday</span><span>10:00 AM – 4:00 PM</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="logo logo-light">
+          <span class="logo-icon">⬡</span>
+          <span>JP<strong>Realty</strong></span>
+        </a>
+        <p>Chennai's most trusted real estate partner since 2005.</p>
+        <div class="social-links">
+          <a href="#" aria-label="Facebook">𝓕</a>
+          <a href="#" aria-label="Instagram">📸</a>
+          <a href="#" aria-label="YouTube">▶</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="#listings">Properties</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#emi">EMI Calculator</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Property Types</h5>
+        <ul>
+          <li><a href="#">Apartments</a></li>
+          <li><a href="#">Villas</a></li>
+          <li><a href="#">Plots</a></li>
+          <li><a href="#">Commercial</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+          <li><a href="#">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 JP Realty. All rights reserved. | Built with ❤️ in Chennai</p>
+    </div>
+  </footer>
+
+  <!-- ===== WHATSAPP FLOATING BUTTON ===== -->
+  <a href="https://wa.me/919940278390?text=Hi%2C%20I%27m%20interested%20in%20a%20property.%20Can%20you%20help%20me%3F"
+     class="whatsapp-btn" target="_blank" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    <span>Chat with Us</span>
+  </a>
+
+  <!-- ===== PROPERTY MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal card" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== VIDEO MODAL ===== -->
+  <div class="modal-overlay" id="videoOverlay" onclick="closeVideo()">
+    <div class="video-modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeVideo()">✕</button>
+      <iframe id="videoFrame" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script src="src/data.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
